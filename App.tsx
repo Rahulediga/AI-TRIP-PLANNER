@@ -1,5 +1,5 @@
 
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import Reac, { useState, useCallback, useEffect, useRef } from 'react';
 import { User } from 'firebase/auth';
 import Header from './components/Header';
 import LandingHero from './components/LandingHero';
