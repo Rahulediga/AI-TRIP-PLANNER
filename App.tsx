@@ -1,6 +1,6 @@
 
 import Reac, { useState, useCallback, useEffect, useRef } from 'react';
-import { User } from 'firebase/auth';
+import { User } from '@supabase/supabase-js';
 import Header from './components/Header';
 import LandingHero from './components/LandingHero';
 import PopularDestinations from './components/PopularDestinations';

@@ -1,63 +1,40 @@
 
-import { GoogleGenAI, Type } from "@google/genai";
 import { Itinerary, Phrase, FormData, Companion } from '../types';
 import { generateCombinedCompanionPrompt } from '../constants';
 import { calculateTotalCosts, addINRCostsToDailyPlans } from './currencyService';
 
-const ai = new GoogleGenAI({ apiKey: "AIzaSyAevwkqhr0IV6QWj5lILrb9vxe8hLGyUEE" });
+const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY;
 
-const itinerarySchema = {
-  type: Type.OBJECT,
-  properties: {
-    tripTitle: { type: Type.STRING, description: "A creative and catchy title for the trip." },
-    destination: { type: Type.STRING, description: "The primary destination of the trip." },
-    duration: { type: Type.INTEGER, description: "The total number of days for the trip." },
-    dailyPlans: {
-      type: Type.ARRAY,
-      description: "An array of daily plans for the itinerary.",
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          day: { type: Type.INTEGER, description: "The day number (e.g., 1, 2, 3)." },
-          title: { type: Type.STRING, description: "A short, engaging title for the day's theme." },
-          summary: { type: Type.STRING, description: "A brief summary of the day's activities." },
-          estimatedDailyCost: { type: Type.INTEGER, description: "Estimated daily cost in USD for this day's activities, accommodation, food, and transportation." },
-          activities: {
-            type: Type.ARRAY,
-            description: "A list of activities for the day.",
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                name: { type: Type.STRING, description: "Name of the place or activity." },
-                description: { type: Type.STRING, description: "A detailed description of the activity and why it's recommended." },
-                type: { type: Type.STRING, enum: ['Attraction', 'Activity', 'Food', 'Accommodation'], description: "The category of the activity." },
-                estimatedCost: { type: Type.INTEGER, description: "Estimated cost in USD for this specific activity." },
-                location: {
-                  type: Type.OBJECT,
-                  properties: {
-                    lat: { type: Type.NUMBER, description: "Latitude coordinate of the activity location." },
-                    lng: { type: Type.NUMBER, description: "Longitude coordinate of the activity location." },
-                    address: { type: Type.STRING, description: "Human-readable address of the activity location." }
-                  }
-                }
-              },
-            },
-          },
-        },
-      },
+/**
+ * Helper: Call Groq API with a prompt and get a JSON response
+ */
+const callGroqAPI = async (systemPrompt: string, userPrompt: string): Promise<any> => {
+  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${GROQ_API_KEY}`,
+      'Content-Type': 'application/json',
     },
-  },
-};
+    body: JSON.stringify({
+      model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+      temperature: 0.7,
+      max_tokens: 8000,
+      response_format: { type: 'json_object' },
+    }),
+  });
 
-const phrasesSchema = {
-  type: Type.ARRAY,
-  items: {
-    type: Type.OBJECT,
-    properties: {
-      phrase: { type: Type.STRING, description: "The phrase in the requested foreign language." },
-      translation: { type: Type.STRING, description: "The English translation of the phrase." },
-    },
-  },
+  if (!response.ok) {
+    const errBody = await response.text();
+    throw new Error(`Groq API error ${response.status}: ${errBody}`);
+  }
+
+  const data = await response.json();
+  const text = data.choices[0].message.content.trim();
+  return JSON.parse(text);
 };
 
 const generateItineraryPrompt = (formData: FormData): string => {
@@ -84,77 +61,78 @@ ${formData.tripType === 'Friends Group' ? '- Include group activities, social ve
 ${formData.tripType === 'Business Trip' ? '- Focus on convenient locations, professional accommodations, and networking opportunities' : ''}
 
 Please ensure all costs are realistic for ${formData.destination} and provide accurate daily and total cost estimates for ${formData.numberOfMembers} person${formData.numberOfMembers > 1 ? 's' : ''}.`;
-  
+
   if (formData.sustainability) {
     prompt += ` 
 
 SUSTAINABILITY FOCUS: The user has requested a sustainability-focused trip. Please prioritize eco-friendly travel options, such as using public transport, visiting local markets, suggesting farm-to-table restaurants, recommending eco-friendly accommodations like homestays or certified green hotels, and including low-impact activities like hiking or cycling. Consider that sustainable options may have different cost implications.`;
   }
-  
+
   return prompt;
 };
 
 export const generateItinerary = async (formData: FormData): Promise<Itinerary> => {
-  const prompt = generateItineraryPrompt(formData);
-  const systemInstruction = generateCombinedCompanionPrompt(formData.companions) + ` The entire response must be in ${formData.language}.`;
-
   try {
-    console.log('GeminiService: Starting API call with prompt:', prompt);
-    console.log('GeminiService: System instruction:', systemInstruction);
-    
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: {
-        systemInstruction: systemInstruction,
-        responseMimeType: "application/json",
-        responseSchema: itinerarySchema,
-      },
+    console.log('GroqService: Calling backend /api/generate-trip...');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 120000);
+
+    const response = await fetch('/api/generate-trip', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ formData }),
+      signal: controller.signal,
     });
 
-    const jsonStr = response.text.trim();
-    console.log('GeminiService: Raw API response:', jsonStr);
-    
-    const parsed = JSON.parse(jsonStr);
-    console.log('GeminiService: Parsed response:', parsed);
-    
+    clearTimeout(timeout);
+
+    if (!response.ok) {
+      const errData = await response.json();
+      throw new Error(errData.error || 'Failed to generate trip');
+    }
+
+    const data = await response.json();
+    const parsed = data.itinerary;
+
+    console.log('GroqService: Response from Groq');
+
     // Validate the parsed data has required properties
     if (!parsed.tripTitle || !parsed.destination || !parsed.dailyPlans) {
       throw new Error('Invalid API response: Missing required properties');
     }
-    
+
     // Enhance the itinerary with calculated costs and budget breakdown
     const enhancedItinerary = enhanceItineraryWithCosts(parsed, formData);
-    console.log('GeminiService: Enhanced itinerary:', enhancedItinerary);
-    
+    console.log('GroqService: Enhanced itinerary:', enhancedItinerary);
+
     return enhancedItinerary;
   } catch (error) {
-    console.error('GeminiService: Error generating itinerary:', error);
+    console.error('GroqService: Error generating itinerary:', error);
     throw error;
   }
 };
 
 // Function to enhance itinerary with detailed cost calculations
 const enhanceItineraryWithCosts = (itinerary: any, formData: FormData): Itinerary => {
-  console.log('GeminiService: Starting enhancement with itinerary:', itinerary);
-  console.log('GeminiService: Daily plans before enhancement:', itinerary.dailyPlans);
-  
+  console.log('GroqService: Starting enhancement with itinerary:', itinerary);
+  console.log('GroqService: Daily plans before enhancement:', itinerary.dailyPlans);
+
   // Calculate total estimated cost and daily averages
   const { totalCost, totalCostINR, dailyAverage, dailyAverageINR } = calculateTotalCosts(itinerary.dailyPlans);
-  console.log('GeminiService: Calculated costs:', { totalCost, totalCostINR, dailyAverage, dailyAverageINR });
-  
+  console.log('GroqService: Calculated costs:', { totalCost, totalCostINR, dailyAverage, dailyAverageINR });
+
   // Add INR costs to daily plans and activities
   const dailyPlansWithINR = addINRCostsToDailyPlans(itinerary.dailyPlans);
-  console.log('GeminiService: Daily plans with INR:', dailyPlansWithINR);
-  
+  console.log('GroqService: Daily plans with INR:', dailyPlansWithINR);
+
   // Calculate budget breakdown by category
   const budgetBreakdown = calculateBudgetBreakdown(dailyPlansWithINR, formData);
-  console.log('GeminiService: Budget breakdown:', budgetBreakdown);
-  
+  console.log('GroqService: Budget breakdown:', budgetBreakdown);
+
   // Generate unique ID and add metadata
   const enhancedItinerary: Itinerary = {
     ...itinerary,
-    id: `gemini_trip_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+    id: `groq_trip_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     createdAt: new Date(),
     totalEstimatedCost: totalCost,
     totalEstimatedCostINR: totalCostINR,
@@ -165,8 +143,8 @@ const enhanceItineraryWithCosts = (itinerary: any, formData: FormData): Itinerar
     // Add budget breakdown to the itinerary data
     budgetBreakdown
   };
-  
-  console.log('GeminiService: Final enhanced itinerary:', enhancedItinerary);
+
+  console.log('GroqService: Final enhanced itinerary:', enhancedItinerary);
   return enhancedItinerary;
 };
 
@@ -181,7 +159,7 @@ const calculateBudgetBreakdown = (dailyPlans: any[], formData: FormData) => {
   dailyPlans.forEach((day: any) => {
     day.activities.forEach((activity: any) => {
       const cost = activity.estimatedCost || 0;
-      
+
       switch (activity.type) {
         case 'Accommodation':
           accommodation += cost;
@@ -198,7 +176,7 @@ const calculateBudgetBreakdown = (dailyPlans: any[], formData: FormData) => {
           break;
       }
     });
-    
+
     // Add estimated daily transportation cost
     transportation += 20; // Base daily transport estimate
   });
@@ -231,90 +209,16 @@ export const generatePhrases = async (destination: string, language: string): Pr
 
 Please ensure all phrases are practical and commonly used by tourists.`;
 
+  const systemPrompt = `You are a language expert. Respond with valid JSON only: an array of objects with "phrase" and "translation" keys. Example: [{"phrase": "Bonjour", "translation": "Hello"}]. No markdown, no code fences, just the JSON array wrapped in a JSON object like {"phrases": [...]}`;
+
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: phrasesSchema,
-      },
-    });
-
-    const jsonStr = response.text.trim();
-    const parsed = JSON.parse(jsonStr);
-    return parsed as Phrase[];
+    const parsed = await callGroqAPI(systemPrompt, prompt);
+    // Handle both {phrases: [...]} and direct array response
+    const phrases = parsed.phrases || parsed;
+    return (Array.isArray(phrases) ? phrases : []) as Phrase[];
   } catch (error) {
-    console.error('Error generating phrases with Gemini:', error);
-    return []; // Return empty array if Gemini fails
-  }
-};
-
-// Booking schema for hotels, flights, trains, etc.
-const bookingSchema = {
-  type: Type.OBJECT,
-  properties: {
-    hotels: {
-      type: Type.ARRAY,
-      description: "Recommended hotels based on budget and preferences",
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          name: { type: Type.STRING, description: "Hotel name" },
-          location: { type: Type.STRING, description: "Hotel location/address" },
-          priceRange: { type: Type.STRING, description: "Price range per night (e.g., $100-200)" },
-          rating: { type: Type.NUMBER, description: "Hotel rating out of 5" },
-          amenities: { type: Type.ARRAY, items: { type: Type.STRING }, description: "List of amenities" },
-          bookingUrl: { type: Type.STRING, description: "Suggested booking platform or website" },
-          description: { type: Type.STRING, description: "Brief description of the hotel" }
-        }
-      }
-    },
-    flights: {
-      type: Type.ARRAY,
-      description: "Flight recommendations and booking tips",
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          route: { type: Type.STRING, description: "Flight route (e.g., NYC to Tokyo)" },
-          airlines: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Recommended airlines" },
-          priceRange: { type: Type.STRING, description: "Expected price range" },
-          duration: { type: Type.STRING, description: "Flight duration" },
-          bookingTips: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Booking tips and advice" },
-          bestTimeToBook: { type: Type.STRING, description: "When to book for best prices" }
-        }
-      }
-    },
-    transportation: {
-      type: Type.ARRAY,
-      description: "Local transportation options",
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          type: { type: Type.STRING, description: "Transportation type (train, bus, metro, etc.)" },
-          route: { type: Type.STRING, description: "Route description" },
-          cost: { type: Type.STRING, description: "Estimated cost" },
-          duration: { type: Type.STRING, description: "Travel duration" },
-          frequency: { type: Type.STRING, description: "How often it runs" },
-          bookingInfo: { type: Type.STRING, description: "How to book or purchase tickets" }
-        }
-      }
-    },
-    activities: {
-      type: Type.ARRAY,
-      description: "Bookable activities and experiences",
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          name: { type: Type.STRING, description: "Activity name" },
-          type: { type: Type.STRING, description: "Activity type (tour, museum, experience, etc.)" },
-          price: { type: Type.STRING, description: "Price range" },
-          duration: { type: Type.STRING, description: "Activity duration" },
-          bookingPlatform: { type: Type.STRING, description: "Where to book (Viator, GetYourGuide, etc.)" },
-          description: { type: Type.STRING, description: "Activity description" }
-        }
-      }
-    }
+    console.error('Error generating phrases with Groq:', error);
+    return []; // Return empty array if Groq fails
   }
 };
 
@@ -361,27 +265,21 @@ ${formData.tripType === 'Business Trip' ? '- Focus on business hotels, convenien
 
 Please provide realistic prices, actual booking platforms, and practical booking advice for the journey from ${formData.departure} to ${formData.destination}.`;
 
-  try {
-    console.log('GeminiService: Generating booking recommendations...');
-    
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: bookingSchema,
-      },
-    });
+  const systemPrompt = `You are a travel booking expert. Respond with valid JSON only, no markdown, no code fences. The JSON must match this structure:
+{
+  "hotels": [{"name": "string", "location": "string", "priceRange": "string", "rating": number, "amenities": ["string"], "bookingUrl": "string", "description": "string"}],
+  "flights": [{"route": "string", "airlines": ["string"], "priceRange": "string", "duration": "string", "bookingTips": ["string"], "bestTimeToBook": "string"}],
+  "transportation": [{"type": "string", "route": "string", "cost": "string", "duration": "string", "frequency": "string", "bookingInfo": "string"}],
+  "activities": [{"name": "string", "type": "string", "price": "string", "duration": "string", "bookingPlatform": "string", "description": "string"}]
+}`;
 
-    const jsonStr = response.text.trim();
-    console.log('GeminiService: Raw booking response:', jsonStr);
-    
-    const parsed = JSON.parse(jsonStr);
-    console.log('GeminiService: Parsed booking data:', parsed);
-    
+  try {
+    console.log('GroqService: Generating booking recommendations...');
+    const parsed = await callGroqAPI(systemPrompt, prompt);
+    console.log('GroqService: Parsed booking data:', parsed);
     return parsed;
   } catch (error) {
-    console.error('GeminiService: Error generating booking recommendations:', error);
+    console.error('GroqService: Error generating booking recommendations:', error);
     throw error;
   }
 };

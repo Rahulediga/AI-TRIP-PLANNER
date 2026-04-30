@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { User } from 'firebase/auth';
+import { User } from '@supabase/supabase-js';
 import { signOutUser, getUserProfile } from '../services/authService';
 import { getCurrentUser } from '../services/authService';
 import { UserProfile as UserProfileType } from '../types';
@@ -14,12 +14,15 @@ const UserProfile: React.FC<UserProfileProps> = ({ onLogout }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const currentUser = getCurrentUser();
-    setUser(currentUser);
+    const fetchUser = async () => {
+      const currentUser = await getCurrentUser();
+      setUser(currentUser);
 
-    if (currentUser) {
-      loadUserProfile(currentUser.uid);
-    }
+      if (currentUser) {
+        loadUserProfile(currentUser.id);
+      }
+    };
+    fetchUser();
   }, []);
 
   const loadUserProfile = async (uid: string) => {
@@ -71,15 +74,15 @@ const UserProfile: React.FC<UserProfileProps> = ({ onLogout }) => {
         <div className="bg-emerald-50 p-4 rounded-lg">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
-              {user.displayName ? user.displayName.charAt(0).toUpperCase() : user.email?.charAt(0).toUpperCase()}
+              {user.user_metadata?.display_name ? user.user_metadata.display_name.charAt(0).toUpperCase() : user.email?.charAt(0).toUpperCase()}
             </div>
             <div>
               <h3 className="font-semibold text-gray-800">
-                {user.displayName || 'Traveler'}
+                {user.user_metadata?.display_name || 'Traveler'}
               </h3>
               <p className="text-sm text-gray-600">{user.email}</p>
               <p className="text-xs text-gray-500">
-                Member since {user.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString() : 'Recently'}
+                Member since {user.created_at ? new Date(user.created_at).toLocaleDateString() : 'Recently'}
               </p>
             </div>
           </div>

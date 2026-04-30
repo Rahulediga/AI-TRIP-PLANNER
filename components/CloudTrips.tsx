@@ -7,7 +7,7 @@ import {
   filterTripsByTagsInCloud,
   getAllTagsFromCloud,
   isCloudStorageAvailable
-} from '../services/firestoreService';
+} from '../services/supabaseService';
 import { exportToPDF, exportAsHTML } from '../services/pdfExportService';
 import { formatCurrency } from '../services/budgetService';
 

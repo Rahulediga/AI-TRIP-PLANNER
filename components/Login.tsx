@@ -255,7 +255,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
 
         {/* Footer info - cleaned from demo mode */}
         <p className="mt-8 text-center text-gray-500 text-xs font-medium tracking-wide">
-          Secured by Firebase Authentication.
+          Secured by Supabase Authentication.
           <br />© 2026 AI Trip Planner. All Rights Reserved.
         </p>
       </div>

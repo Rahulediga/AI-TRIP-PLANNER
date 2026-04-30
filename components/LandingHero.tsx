@@ -14,7 +14,7 @@ const LandingHero: React.FC<LandingHeroProps> = ({ onStartPlanning }) => {
 
   useEffect(() => {
     setIsVisible(true);
-    const target = 12847;
+    const target = 15420; // Updated target
     const duration = 2000;
     const step = target / (duration / 16);
     let current = 0;
@@ -33,119 +33,104 @@ const LandingHero: React.FC<LandingHeroProps> = ({ onStartPlanning }) => {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentDestIndex(prev => (prev + 1) % DESTINATIONS.length);
-    }, 2500);
+    }, 3000);
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
-      {/* Animated light background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-green-50 animate-gradientShift" />
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#fafafa]">
+      {/* Premium Background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-emerald-50/50 via-white to-green-50/50 animate-gradientShift" />
 
-      {/* Floating decorative elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Soft glowing orbs */}
-        <div className="absolute top-[10%] left-[5%] w-72 h-72 bg-emerald-200/40 rounded-full blur-[100px] animate-floatSlow" />
-        <div className="absolute bottom-[10%] right-[10%] w-96 h-96 bg-green-200/30 rounded-full blur-[120px] animate-floatSlow" style={{ animationDelay: '3s' }} />
-        <div className="absolute top-[40%] right-[20%] w-48 h-48 bg-lime-200/20 rounded-full blur-[80px] animate-float" style={{ animationDelay: '1.5s' }} />
-
-        {/* Floating travel icons */}
-        <div className="absolute top-[15%] right-[15%] text-5xl opacity-30 animate-float" style={{ animationDelay: '0s' }}>🍃</div>
-        <div className="absolute top-[60%] left-[8%] text-4xl opacity-25 animate-float" style={{ animationDelay: '1s' }}>🌿</div>
-        <div className="absolute bottom-[20%] right-[25%] text-4xl opacity-25 animate-float" style={{ animationDelay: '2s' }}>🚵</div>
-        <div className="absolute top-[30%] left-[25%] text-3xl opacity-20 animate-float" style={{ animationDelay: '3s' }}>🌲</div>
-        <div className="absolute bottom-[35%] left-[15%] text-3xl opacity-20 animate-float" style={{ animationDelay: '4s' }}>🛶</div>
-        <div className="absolute top-[70%] right-[8%] text-3xl opacity-20 animate-float" style={{ animationDelay: '2.5s' }}>🧗</div>
-
-        {/* Dotted grid pattern */}
-        <div className="absolute inset-0 opacity-[0.04]" style={{
-          backgroundImage: 'radial-gradient(circle, #10b981 1px, transparent 1px)',
-          backgroundSize: '40px 40px'
-        }} />
+      {/* Floating Glass Shards (Decorative) */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-[15%] left-[10%] w-32 h-32 hyper-glass rounded-3xl rotate-12 animate-floatSlow opacity-40" />
+        <div className="absolute top-[60%] right-[12%] w-48 h-48 hyper-glass rounded-[3rem] -rotate-12 animate-float opacity-30" style={{ animationDelay: '2s' }} />
+        <div className="absolute bottom-[10%] left-[20%] w-24 h-24 hyper-glass rounded-2xl rotate-45 animate-floatSlow opacity-20" style={{ animationDelay: '1s' }} />
       </div>
 
-      {/* Main content */}
-      <div className={`relative z-10 text-center px-6 max-w-5xl mx-auto transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-        {/* Badge */}
-        <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white shadow-lg shadow-emerald-100/50 border border-emerald-100 mb-8 text-sm text-emerald-600 font-medium animate-fadeInDown">
-          <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
-          Eco-Friendly AI Trip Planning
+      <div className="absolute inset-0 opacity-[0.03]" style={{
+        backgroundImage: 'radial-gradient(circle, #10b981 1.5px, transparent 1.5px)',
+        backgroundSize: '32px 32px'
+      }} />
+
+      <div className={`relative z-10 text-center px-6 max-w-6xl mx-auto transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        {/* Elite Badge */}
+        <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full hyper-glass border border-emerald-100 shadow-xl mb-12 animate-fadeInDown">
+          <span className="flex h-2 w-2 relative">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800">Next-Gen AI Itineraries</span>
         </div>
 
-        {/* Main heading */}
-        <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-gray-900 mb-6 leading-[1.1] tracking-tight">
-          Plan Your Dream
+        {/* Epic Title */}
+        <h1 className="text-6xl md:text-8xl lg:text-9xl premium-heading text-gray-900 mb-8 leading-[0.95] tracking-tighter">
+          Explore the
           <br />
-          <span className="relative inline-block">
-            Trip to{' '}
-            <span className="relative">
+          <span className="relative inline-block mt-4">
+            Unseen in{' '}
+            <span className="relative inline-block px-4">
               <span
                 key={currentDestIndex}
-                className="gradient-text animate-fadeInUp inline-block"
-                style={{ animationDuration: '0.5s' }}
+                className="gradient-text animate-fadeInUp inline-block italic"
+                style={{ animationDuration: '0.6s' }}
               >
                 {DESTINATIONS[currentDestIndex]}
               </span>
-              <div className="absolute -bottom-2 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-green-500 to-lime-500 rounded-full" />
+              <div className="absolute -bottom-1 left-0 right-0 h-2 bg-emerald-500/20 blur-sm rounded-full" />
             </span>
           </span>
         </h1>
 
-        {/* Subtitle */}
-        <p className="text-lg md:text-xl text-gray-500 max-w-2xl mx-auto mb-10 leading-relaxed font-light">
-          Create personalized AI-powered itineraries with interactive maps,
-          smart budget planning, and real-time recommendations — all in seconds.
+        <p className="text-xl md:text-2xl text-gray-500/80 max-w-3xl mx-auto mb-14 leading-relaxed font-medium">
+          The only AI travel companion that thinks like a local.
+          Get hyper-personalized, eco-conscious routes in under 10 seconds.
         </p>
 
-        {/* CTA buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+        {/* Premium CTAs */}
+        <div className="flex flex-col sm:flex-row gap-6 justify-center mb-24">
           <button
             onClick={onStartPlanning}
-            className="group relative px-8 py-4 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-2xl font-bold text-lg shadow-2xl shadow-emerald-500/30 hover:shadow-emerald-500/50 transform hover:scale-105 active:scale-95 transition-all duration-300 overflow-hidden"
+            className="neon-btn group !px-10 !py-5 !text-xl !rounded-[2rem]"
           >
-            <span className="relative z-10 flex items-center justify-center gap-2">
-              🌿 Start Eco-Planning
+            <span className="relative z-10 flex items-center justify-center gap-3">
+              Craft My Journey 🌿
             </span>
-            <div className="absolute inset-0 bg-gradient-to-r from-green-600 to-lime-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           </button>
           <button
-            onClick={() => {
-              const map = document.getElementById('explore-map');
-              map?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="px-8 py-4 bg-white border-2 border-gray-200 text-gray-700 rounded-2xl font-semibold text-lg hover:border-emerald-300 hover:text-emerald-600 hover:shadow-lg transform hover:scale-105 active:scale-95 transition-all duration-300"
+            onClick={() => document.getElementById('explore-map')?.scrollIntoView({ behavior: 'smooth' })}
+            className="px-10 py-5 hyper-glass !bg-white/40 border-2 border-transparent hover:border-emerald-200 text-gray-800 rounded-[2rem] font-bold text-xl transition-all duration-300 hover:shadow-2xl hover:bg-white"
           >
-            🗺️ Explore Green Routes
+            See Map
           </button>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto">
+        {/* Stats Section with Glass Effects */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 max-w-4xl mx-auto">
           {[
-            { icon: '🗺️', value: tripCount.toLocaleString() + '+', label: 'Trips Planned' },
-            { icon: '🌍', value: '120+', label: 'Destinations' },
-            { icon: '⭐', value: '4.9', label: 'User Rating' },
-            { icon: '🤖', value: 'AI', label: 'Powered by Gemini' },
+            { icon: '✨', value: tripCount.toLocaleString() + '+', label: 'AI Routes' },
+            { icon: '🌏', value: '180+', label: 'Countries' },
+            { icon: '💎', value: '4.98', label: 'User Satisfaction' },
+            { icon: '🛰️', value: 'v2.5', label: 'Gemini Engine' },
           ].map((stat, i) => (
             <div
               key={i}
-              className="bg-white rounded-2xl p-4 text-center shadow-lg shadow-emerald-100/30 border border-gray-100 transform hover:scale-105 hover:shadow-xl transition-all duration-300 animate-fadeInUp"
-              style={{ animationDelay: `${600 + i * 150}ms` }}
+              className="glass-card !p-5 text-center animate-fadeInUp"
+              style={{ animationDelay: `${400 + i * 100}ms` }}
             >
-              <div className="text-2xl mb-1">{stat.icon}</div>
-              <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
-              <div className="text-xs text-gray-400 font-medium">{stat.label}</div>
+              <div className="text-3xl mb-2">{stat.icon}</div>
+              <div className="text-2xl font-black text-gray-900 leading-tight">{stat.value}</div>
+              <div className="text-[10px] text-emerald-700 font-bold uppercase tracking-widest">{stat.label}</div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
-        <span className="text-gray-400 text-xs font-medium tracking-widest uppercase">Scroll to explore</span>
-        <svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+      {/* Modern Scroll Indicator */}
+      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 opacity-40">
+        <div className="w-[1px] h-12 bg-gradient-to-b from-gray-300 to-transparent" />
+        <span className="text-[9px] font-black uppercase tracking-[0.5em] text-gray-400 rotate-90 origin-left ml-2 translate-y-6">Discovery</span>
       </div>
     </section>
   );

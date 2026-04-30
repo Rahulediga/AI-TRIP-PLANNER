@@ -28,14 +28,9 @@ const TripForm: React.FC<TripFormProps> = ({ onSubmit, isLoading, prefilledDesti
     }
   }, [prefilledDestination]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target;
-    if (type === 'checkbox') {
-      const { checked } = e.target as HTMLInputElement;
-      setFormData(prev => ({ ...prev, [name]: checked }));
-    } else {
-      setFormData(prev => ({ ...prev, [name]: value }));
-    }
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
   };
 
   const handleCompanionChange = (companion: Companion) => {
@@ -66,219 +61,178 @@ const TripForm: React.FC<TripFormProps> = ({ onSubmit, isLoading, prefilledDesti
     }
   };
 
-  const handleDurationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData(prev => ({ ...prev, duration: parseInt(e.target.value, 10) }));
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit(formData);
-  };
-
   return (
-    <div className="bg-gradient-to-br from-white to-emerald-50 p-8 rounded-2xl shadow-xl border border-emerald-100">
-      <div className="text-center mb-8">
-        <div className="text-4xl mb-4">🌿</div>
-        <h2 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent">
-          Plan Your Eco-Trip
-        </h2>
-        <p className="text-gray-600 mt-2">Create the perfect itinerary with AI assistance</p>
-      </div>
+    <div className="hyper-glass p-10 rounded-[2.5rem] border border-white/40 shadow-2xl relative overflow-hidden group">
+      {/* Decorative Glow */}
+      <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 blur-[80px] -mr-32 -mt-32 rounded-full group-hover:bg-emerald-500/10 transition-colors duration-1000" />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Departure */}
-        <div className="group">
-          <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-            <span className="text-lg">🚀</span>
-            Where are you departing from?
-          </label>
-          <input
-            type="text"
-            value={formData.departure}
-            onChange={(e) => setFormData(prev => ({ ...prev, departure: e.target.value }))}
-            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 transition-all duration-300 bg-white shadow-sm"
-            placeholder="e.g., New York, NY"
-            required
-          />
-        </div>
-
-        {/* Destination */}
-        <div className="group">
-          <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-            <span className="text-lg">🌍</span>
-            Where do you want to go?
-          </label>
-          <input
-            type="text"
-            value={formData.destination}
-            onChange={(e) => setFormData(prev => ({ ...prev, destination: e.target.value }))}
-            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 transition-all duration-300 bg-white shadow-sm"
-            placeholder="e.g., Tokyo, Japan"
-            required
-          />
-        </div>
-
-        {/* Trip Type */}
-        <div className="group">
-          <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-            <span className="text-lg">👥</span>
-            What type of trip is this?
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            {Object.values(TripType).map((tripType) => (
-              <button
-                key={tripType}
-                type="button"
-                onClick={() => handleTripTypeChange(tripType)}
-                className={`p-4 rounded-xl border-2 transition-all duration-300 transform hover:scale-105 ${formData.tripType === tripType
-                  ? 'border-emerald-500 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg'
-                  : 'border-gray-200 hover:border-emerald-300 bg-white hover:bg-emerald-50'
-                  }`}
-              >
-                <div className="text-sm font-semibold">{tripType}</div>
-                <div className="text-xs opacity-80 mt-1">
-                  {tripType === TripType.Solo && '1 person'}
-                  {tripType === TripType.Couple && '2 people'}
-                  {tripType === TripType.Family && '4+ people'}
-                  {tripType === TripType.Friends && '4+ people'}
-                  {tripType === TripType.Business && '1 person'}
-                </div>
-              </button>
-            ))}
+      <div className="relative z-10">
+        <div className="text-center mb-12">
+          <div className="w-16 h-16 bg-white rounded-2xl shadow-xl flex items-center justify-center text-3xl mx-auto mb-6 transform -rotate-6 group-hover:rotate-0 transition-transform duration-500">
+            🌳
           </div>
+          <h2 className="text-4xl premium-heading text-gray-900 mb-4 tracking-tighter">
+            Where to <span className="gradient-text italic">Next?</span>
+          </h2>
+          <p className="text-gray-500 font-medium">Fine-tune your next masterpiece journey.</p>
         </div>
 
-        {/* Number of Members */}
-        <div className="group">
-          <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-            <span className="text-lg">👤</span>
-            Number of Members
-          </label>
-          <input
-            type="number"
-            min="1"
-            max="20"
-            value={formData.numberOfMembers}
-            onChange={(e) => setFormData(prev => ({ ...prev, numberOfMembers: parseInt(e.target.value) || 1 }))}
-            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 transition-all duration-300 bg-white shadow-sm"
-            required
-          />
-          <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
-            <span className="text-blue-500">💡</span>
-            Adjust the number of people going on this trip
-          </p>
-        </div>
-
-        {/* Duration */}
-        <div className="group">
-          <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-            <span className="text-lg">📅</span>
-            How many days?
-          </label>
-          <input
-            type="number"
-            min="1"
-            max="21"
-            value={formData.duration}
-            onChange={(e) => setFormData(prev => ({ ...prev, duration: parseInt(e.target.value) || 1 }))}
-            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 transition-all duration-300 bg-white shadow-sm"
-            required
-          />
-        </div>
-
-        {/* Budget */}
-        <div className="group">
-          <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-            <span className="text-lg">💰</span>
-            What's your budget?
-          </label>
-          <select
-            value={formData.budget}
-            onChange={(e) => setFormData(prev => ({ ...prev, budget: e.target.value as Budget }))}
-            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 transition-all duration-300 bg-white shadow-sm"
-          >
-            <option value={Budget.Low}>Eco/Low ($50-100/day)</option>
-            <option value={Budget.Medium}>Standard ($100-200/day)</option>
-            <option value={Budget.High}>Luxury ($200+/day)</option>
-          </select>
-        </div>
-
-        {/* AI Companions */}
-        <div className="group">
-          <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-            <span className="text-lg">🤖</span>
-            Choose your AI travel companions
-          </label>
-          <div className="bg-white border-2 border-gray-200 rounded-xl p-4 space-y-3">
-            {COMPANION_OPTIONS.map(option => (
-              <label key={option.value} className="flex items-center p-3 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={formData.companions.includes(option.value)}
-                  onChange={(e) => handleCompanionChange(option.value)}
-                  className="mr-3 h-5 w-5 text-emerald-600 focus:ring-emerald-500 border-gray-300 rounded"
-                />
-                <div>
-                  <span className="text-sm font-medium text-gray-700">{option.label}</span>
-                  <div className="text-xs text-gray-500 mt-1">{option.description}</div>
-                </div>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Language */}
-        <div className="group">
-          <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-            <span className="text-lg">🌐</span>
-            Preferred language for the itinerary
-          </label>
-          <select
-            value={formData.language}
-            onChange={(e) => setFormData(prev => ({ ...prev, language: e.target.value }))}
-            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 transition-all duration-300 bg-white shadow-sm"
-          >
-            {LANGUAGE_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-          </select>
-        </div>
-
-        {/* Sustainability */}
-        <div className="group">
-          <label className="flex items-center p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border-2 border-green-200 cursor-pointer hover:bg-green-100 transition-colors">
-            <input
-              type="checkbox"
-              id="sustainability"
-              checked={formData.sustainability}
-              onChange={(e) => setFormData(prev => ({ ...prev, sustainability: e.target.checked }))}
-              className="h-5 w-5 text-green-600 focus:ring-green-500 border-gray-300 rounded mr-3"
-            />
-            <div>
-              <span className="text-sm font-semibold text-green-800 flex items-center gap-2">
-                🌱 Make this a sustainability-focused trip
-              </span>
-              <p className="text-xs text-green-600 mt-1">Eco-friendly options and responsible travel recommendations</p>
+        <form onSubmit={handleSubmit} className="space-y-10">
+          {/* Destination & Departure Row */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-fadeInUp">
+            <div className="space-y-3">
+              <label className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800 ml-1">Departure</label>
+              <input
+                type="text"
+                value={formData.departure}
+                onChange={(e) => setFormData(prev => ({ ...prev, departure: e.target.value }))}
+                className="w-full bg-white/50 border border-gray-100 px-6 py-4 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-50 focus:border-emerald-500 outline-none transition-all duration-300 font-medium placeholder:text-gray-300"
+                placeholder="From..."
+                required
+              />
             </div>
-          </label>
-        </div>
+            <div className="space-y-3">
+              <label className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800 ml-1">Destination</label>
+              <input
+                type="text"
+                value={formData.destination}
+                onChange={(e) => setFormData(prev => ({ ...prev, destination: e.target.value }))}
+                className="w-full bg-white/50 border border-gray-100 px-6 py-4 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-50 focus:border-emerald-500 outline-none transition-all duration-300 font-medium placeholder:text-gray-300"
+                placeholder="To..."
+                required
+              />
+            </div>
+          </div>
 
-        {/* Submit Button */}
-        <button
-          type="submit"
-          disabled={isLoading || !formData.destination.trim()}
-          className="w-full bg-gradient-to-r from-emerald-600 to-green-600 text-white py-4 px-6 rounded-xl hover:from-emerald-700 hover:to-green-700 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-105 shadow-lg font-semibold text-lg"
-        >
-          {isLoading ? (
-            <span className="flex items-center justify-center gap-2">
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-              Generating...
-            </span>
-          ) : (
-            <span className="flex items-center justify-center gap-2">
-              🌿 Generate Eco-Itinerary
-            </span>
-          )}
-        </button>
-      </form>
+          {/* Trip Type Selector */}
+          <div className="space-y-4 animate-fadeInUp delay-100">
+            <label className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800 ml-1">Vibe & Velocity</label>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              {Object.values(TripType).map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => handleTripTypeChange(type)}
+                  className={`py-6 px-2 rounded-2xl border transition-all duration-500 flex flex-col items-center gap-2 ${formData.tripType === type
+                      ? 'bg-gray-900 border-gray-900 text-white shadow-2xl scale-[1.05]'
+                      : 'bg-white/50 border-gray-100 text-gray-400 hover:border-emerald-200 hover:bg-white hover:text-emerald-600'
+                    }`}
+                >
+                  <span className="text-xl">
+                    {type === TripType.Solo && '🧘'}
+                    {type === TripType.Couple && '🕯️'}
+                    {type === TripType.Family && '🎒'}
+                    {type === TripType.Friends && '🍻'}
+                    {type === TripType.Business && '💼'}
+                  </span>
+                  <span className="text-[10px] font-black uppercase tracking-widest">{type}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Configuration Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 animate-fadeInUp delay-200">
+            <div className="space-y-3">
+              <label className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800 ml-1">Duration (Days)</label>
+              <input
+                type="number"
+                value={formData.duration}
+                min="1"
+                max="30"
+                onChange={(e) => setFormData(prev => ({ ...prev, duration: parseInt(e.target.value) || 1 }))}
+                className="w-full bg-white/50 border border-gray-100 px-6 py-4 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-50 focus:border-emerald-500 outline-none transition-all duration-300 font-bold"
+              />
+            </div>
+            <div className="space-y-3">
+              <label className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800 ml-1">Travelers</label>
+              <input
+                type="number"
+                value={formData.numberOfMembers}
+                min="1"
+                onChange={(e) => setFormData(prev => ({ ...prev, numberOfMembers: parseInt(e.target.value) || 1 }))}
+                className="w-full bg-white/50 border border-gray-100 px-6 py-4 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-50 focus:border-emerald-500 outline-none transition-all duration-300 font-bold"
+              />
+            </div>
+            <div className="space-y-3">
+              <label className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800 ml-1">Budget Flow</label>
+              <select
+                value={formData.budget}
+                onChange={(e) => setFormData(prev => ({ ...prev, budget: e.target.value as Budget }))}
+                className="w-full bg-white/50 border border-gray-100 px-6 py-4 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-50 focus:border-emerald-500 outline-none transition-all duration-300 font-bold appearance-none cursor-pointer"
+              >
+                <option value={Budget.Low}>Essential ($)</option>
+                <option value={Budget.Medium}>Premium ($$)</option>
+                <option value={Budget.High}>Elite ($$$)</option>
+              </select>
+            </div>
+          </div>
+
+          {/* AI Companion Chips */}
+          <div className="space-y-4 animate-fadeInUp delay-300">
+            <label className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-800 ml-1">AI Intelligence Layers</label>
+            <div className="flex flex-wrap gap-2">
+              {COMPANION_OPTIONS.map(opt => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => handleCompanionChange(opt.value)}
+                  className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all duration-300 flex items-center gap-2 ${formData.companions.includes(opt.value)
+                      ? 'bg-emerald-100 text-emerald-800 border-2 border-emerald-300 translate-y-[-2px] shadow-lg shadow-emerald-200/50'
+                      : 'bg-white border-2 border-gray-50 text-gray-400 hover:border-emerald-100'
+                    }`}
+                >
+                  <span>{opt.label}</span>
+                  {formData.companions.includes(opt.value) && <span className="animate-pulse">✨</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Sustainability Toggle */}
+          <div className="animate-fadeInUp delay-400">
+            <label className={`flex items-center justify-between p-5 rounded-[1.5rem] border-2 transition-all duration-500 cursor-pointer ${formData.sustainability
+                ? 'bg-emerald-950 border-emerald-600 text-white'
+                : 'bg-white border-gray-50 text-gray-500 hover:border-emerald-100'
+              }`}>
+              <div className="flex items-center gap-4">
+                <span className="text-2xl">{formData.sustainability ? '🔋' : '🌱'}</span>
+                <div>
+                  <div className="text-xs font-black uppercase tracking-widest leading-none mb-1">Eco-Conscious Filter</div>
+                  <div className="text-[10px] opacity-60">Prioritize carbon-neutral stays and green logistics</div>
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={formData.sustainability}
+                onChange={(e) => setFormData(prev => ({ ...prev, sustainability: e.target.checked }))}
+                className="sr-only"
+              />
+              <div className={`w-12 h-6 rounded-full relative transition-colors duration-300 ${formData.sustainability ? 'bg-emerald-500' : 'bg-gray-200'}`}>
+                <div className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform duration-300 ${formData.sustainability ? 'translate-x-6' : ''}`} />
+              </div>
+            </label>
+          </div>
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={isLoading || !formData.destination.trim()}
+            className="neon-btn w-full !py-6 !text-2xl !rounded-[2rem] disabled:grayscale disabled:opacity-50 animate-fadeInUp delay-500"
+          >
+            {isLoading ? (
+              <span className="flex items-center justify-center gap-4">
+                <div className="w-6 h-6 border-4 border-white/20 border-t-white rounded-full animate-spin" />
+                Processing Routes...
+              </span>
+            ) : (
+              <span className="flex items-center justify-center gap-3">
+                Initialize Planning <span className="animate-float">🗺️</span>
+              </span>
+            )}
+          </button>
+        </form>
+      </div>
     </div>
   );
 };
